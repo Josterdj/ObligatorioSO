@@ -1,0 +1,20 @@
+services:
+  puerto:
+    build: .
+    image: atracadero
+    command: ./puerto
+  barco1:
+    image: atracadero
+    pull_policy: never
+    command: ./barco
+    environment: {BARCO_ID: 1, PUERTO_HOST: puerto}
+  barco2:
+    image: atracadero
+    pull_policy: never
+    command: ./barco
+    environment: {BARCO_ID: 2, PUERTO_HOST: puerto}
+  barco3:
+    image: atracadero
+    pull_policy: never
+    command: ./barco
+    environment: {BARCO_ID: 3, PUERTO_HOST: puerto}
