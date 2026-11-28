@@ -185,6 +185,77 @@ asignar_dron() {
         echo "Error: batería insuficiente ($bateria_actual%)."
     fi
 }
+actualizar_dron() {
+    local id=""
+    local dron=""
+    local bateria=""
+    local disponible=""
+
+    read -r -p "ID del dron a actualizar: " id
+
+    if [[ ! "$id" =~ ^(SCO|CAR|HEA|COO|RAC)-[0-9]{3,}$ ]]; then
+        echo "Error: formato de ID inválido. Ejemplo: CAR-001."
+        return
+    fi
+
+    dron=$(grep "^$id," "$ARCHIVO_FLOTA")
+    if [[ -z "$dron" ]]; then
+        echo "Error: el dron $id no existe."
+        return
+    fi
+
+    read -r -p "Batería actual (0 a 100, sin el símbolo %): " bateria
+    if [[ ! "$bateria" =~ ^[0-9]{1,3}$ ]]; then
+        echo "Error: ingresá un número entero entre 0 y 100."
+        return
+    fi
+
+    bateria=$((10#$bateria))
+    if (( bateria > 100 )); then
+        echo "Error: la batería no puede superar 100."
+        return
+    fi
+
+    read -r -p "¿Está disponible? (Si/No): " disponible
+    case "$disponible" in
+        Si|si|SI|Sí|sí|SÍ) disponible="Si" ;;
+        No|no|NO) disponible="No" ;;
+        *)
+            echo "Error: ingresá Si o No."
+            return
+            ;;
+    esac
+
+    # Conserva ID, categoría y modelo; reemplaza los últimos dos campos.
+    if sed -i "s/^\($id,[^,]*,[^,]*,\)[^,]*,[^,]*$/\1$bateria,$disponible/" "$ARCHIVO_FLOTA"; then
+        echo "Dron $id actualizado: $bateria% - Disponible: $disponible"
+    else
+        echo "Error: no se pudo actualizar el archivo de flota."
+    fi
+}
+
+reporte_flota() {
+    local id categoria modelo bateria disponible estado
+    local contador=0
+    local listado=""
+
+    # La sustitución de procesos mantiene el contador en este mismo entorno.
+    while IFS=, read -r id categoria modelo bateria disponible || [[ -n "$id" ]]; do
+        if [ "$bateria" -lt 20 ]; then
+            contador=$((contador + 1))
+            if [[ "$disponible" == "Si" ]]; then
+                estado="Disponible"
+            else
+                estado="No disponible"
+            fi
+            listado+="$id - $categoria - $modelo - $bateria% - $estado"$'\n'
+        fi
+    done < <(tail -n +2 "$ARCHIVO_FLOTA")
+
+    echo "Drones con batería crítica: $contador"
+    printf '%s' "$listado"
+}
+
 menu_principal() {
     local usuario_actual="$1"
     local opcion=""
@@ -200,7 +271,10 @@ menu_principal() {
         echo "5. Cerrar sesión"
         echo "6. Salir del sistema"
 
-        read -r -p "Elegí una opción: " opcion
+        if ! read -r -p "Elegí una opción: " opcion; then
+            echo ""
+            exit 0
+        fi
 
         case "$opcion" in
             1)
@@ -210,10 +284,10 @@ menu_principal() {
                 asignar_dron
                 ;;
             3)
-                echo "Acá vamos a actualizar un dron."
+                actualizar_dron
                 ;;
             4)
-                echo "Acá vamos a mostrar el reporte."
+                reporte_flota
                 ;;
             5)
                 echo "Sesión cerrada."
@@ -263,7 +337,10 @@ menu_sesion() {
         echo "2. Iniciar sesión"
         echo "3. Salir"
 
-        read -r -p "Elegí una opción: " opcion
+        if ! read -r -p "Elegí una opción: " opcion; then
+            echo ""
+            exit 0
+        fi
 
         case "$opcion" in
             1)
