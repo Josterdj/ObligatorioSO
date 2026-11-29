@@ -1,4 +1,4 @@
-/* springfield.c - Parte 2 (C): Centro de distribución Springfield
+/* paquetes.c - Parte 2 (C): Centro de distribución Springfield
  *
  * Cadena de producción con 15 hilos:
  *
@@ -11,7 +11,7 @@
  *   - un semáforo "llenos" cuenta los paquetes disponibles (frena al consumidor si está vacío),
  *   - un mutex (semáforo binario) protege la estructura de datos del buffer.
  *
- * Compilar: gcc -Wall -Wextra -pthread -o springfield springfield.c
+ * Compilar: gcc -Wall -Wextra -pthread -o paquetes paquetes.c
  * Ejecutar: ./springfield
  */
 #include <stdio.h>
