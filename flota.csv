@@ -21,3 +21,6 @@ COO-004,Cooler,FreshWing R2,64,No
 RAC-004,Racer,BoltStrike V3,18,Si
 SCO-004,Scout,2,100,Si
 CAR-006,Cargo,Skywalker,100,Si
+SCO-005,Scout,car000,100,Si
+SCO-006,Scout,CAR007,100,Si
+COO-005,Cooler,CAR0007,80,No
